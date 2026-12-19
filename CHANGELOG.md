@@ -50,8 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking
 
-Read this section before upgrading from 0.5.0. The README has a
-[Migrating from 0.5.0](README.md#migrating-from-050) section with before/after code for each item.
+Read this section before upgrading from 0.5.0. The
+[migration guide](docs/migration.md#from-050-to-060) has before/after code for each item.
 
 - `GkPolytope` and `GkSimplex` are now `internal`, along with the `OpenGjk` overloads that took
   them. They exposed internal algorithm state - an undocumented `double[][]` coordinate layout and
