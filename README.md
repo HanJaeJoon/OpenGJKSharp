@@ -61,7 +61,7 @@ var b = new Vector3[]
 
 bool hasCollision = OpenGjk.HasCollision(a, b);
 
-Console.WriteLine($"Collision detected: {hasCollision}"); // Outputs: true
+Console.WriteLine($"Collision detected: {hasCollision}"); // Outputs: True
 ```
 
 The following image illustrates the collision between the two cubes:

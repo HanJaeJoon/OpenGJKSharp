@@ -4,7 +4,7 @@
 
 ## From 0.5.0 to 0.6.0
 
-0.6.0 removes two types from the public surface and fixes three results that used to be wrong.
+0.6.0 removes two types from the public surface and fixes four results that used to be wrong.
 Everything else in the 0.5.0 API is unchanged.
 
 ### `GkPolytope` / `GkSimplex` are now internal
@@ -75,7 +75,7 @@ double distance = OpenGjk.ComputeMinimumDistance(a, b);
 
 ### Results that changed
 
-These are bug fixes, but if your code depended on the old values, check these three:
+These are bug fixes, but if your code depended on the old values, check these four:
 
 - **Colliding bodies now report a minimum distance of exactly 0.** `ComputeMinimumDistance` used
   to leave a residual (about 1e-16 at unit scale, larger for bigger bodies), so a `distance == 0`

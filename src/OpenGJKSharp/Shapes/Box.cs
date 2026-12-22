@@ -49,7 +49,7 @@ public sealed class Box : ISupportMappable
 
         Center = center;
         HalfExtents = halfExtents;
-        Orientation = Quaternion.Normalize(orientation);
+        Orientation = ShapeArgument.Normalize(orientation);
     }
 
     /// <inheritdoc />

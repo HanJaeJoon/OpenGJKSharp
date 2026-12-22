@@ -431,6 +431,7 @@ public class OpenGjkSharpTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => OpenGjk.HasCollision(a, b, precision: -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => OpenGjk.HasCollision(a2, b2, precision: -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => OpenGjk.HasCollision(a, b, precision: double.NaN));
     }
 
     [Fact]

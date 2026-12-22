@@ -55,7 +55,7 @@ public static partial class OpenGjk
     /// <para>
     /// The normal is that of the last separating plane. It is exact on a flat face, up to the
     /// float rounding of the shape's support points, except within the touch distance of an
-    /// edge, where it may be the normal of the adjacent face. On a curved surface it lags behind
+    /// edge, where it may lean toward the adjacent face. On a curved surface it lags behind
     /// the true normal by about 1e-3 near the origin (up to 3e-3 on the side of a capsule), and
     /// by about the square root of the float resolution over the radius far from it (about 1e-2
     /// for a unit sphere at 1e3).
@@ -177,7 +177,7 @@ public static partial class OpenGjk
     /// <para>
     /// The normal is that of the last separating plane. It is exact where a flat face is hit, up
     /// to the float rounding of the support points, except within the touch distance of an edge,
-    /// where it may be the normal of the adjacent face. Where a curved surface is involved it
+    /// where it may lean toward the adjacent face. Where a curved surface is involved it
     /// lags behind the true normal by about 1e-3 near the origin, and by about the square root
     /// of the float resolution over the radius far from it (about 1e-2 for a unit sphere at
     /// 1e3); the contact point lags by a similar amount.

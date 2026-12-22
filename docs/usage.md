@@ -233,7 +233,7 @@ or a sweep whose shapes overlap or touch at the start, reports a hit with fracti
 zero normal - use `TryGetPenetration` to separate such a pair.
 
 The normal is exact on flat faces (except within the touch distance of an edge, where it may
-belong to the adjacent face). On curved surfaces it lags the true normal by about 1e-3 near
+lean toward the adjacent face). On curved surfaces it lags the true normal by about 1e-3 near
 the origin (up to 3e-3 on the side of a capsule); far from the origin float resolution
 limits it to about 1e-2 for a unit sphere at 1e3. Both queries have `GjkWorkspace` overloads.
 

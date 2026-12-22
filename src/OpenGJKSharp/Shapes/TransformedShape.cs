@@ -79,7 +79,7 @@ public sealed class TransformedShape : ISupportMappable
         ShapeArgument.EnsureFinite(translation, nameof(translation), "Translation");
         ShapeArgument.EnsureRotation(rotation, nameof(rotation));
 
-        Rotation = Quaternion.Normalize(rotation);
+        Rotation = ShapeArgument.Normalize(rotation);
         _inverseRotation = Quaternion.Conjugate(Rotation);
         Translation = translation;
     }

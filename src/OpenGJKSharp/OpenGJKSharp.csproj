@@ -20,7 +20,7 @@
     <PackageReleaseNotes>See https://github.com/HanJaeJoon/OpenGJKSharp/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>0.6.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>0.7.0</PackageValidationBaselineVersion>
 
     <!-- SourceLink: 패키지 사용자가 디버깅 시 GitHub 소스로 step-in 가능 -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -32,7 +32,7 @@
 
   <ItemGroup>
     <!-- netstandard에서 init/required 등 최신 C# 기능에 필요한 타입을 컴파일 타임에 생성 (런타임 의존성 없음) -->
-    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" Condition="$(TargetFramework.StartsWith('netstandard'))" />
+    <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" Condition="$(TargetFramework.StartsWith('netstandard'))" />
     <!-- netstandard2.0(.NET Framework)에는 System.Numerics.Vector3가 없음 -->
     <PackageReference Include="System.Numerics.Vectors" Version="4.6.1" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
     <!-- netstandard2.0에는 Span<T>/ReadOnlySpan<T>가 없음 (2.1 이상은 인박스) -->

@@ -60,6 +60,8 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second body.</param>
     /// <param name="precision">Distance below which the bodies are considered colliding. Must not be negative.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
     public static bool HasCollision(Vector3[] a, Vector3[] b, double precision = _precision)
     {
@@ -75,7 +77,8 @@ public static partial class OpenGjk
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="precision">Distance below which the bodies are considered colliding. Must not be negative.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
     public static bool HasCollision(Vector3[] a, Vector3[] b, GjkWorkspace workspace, double precision = _precision)
     {
@@ -104,6 +107,8 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second polygon.</param>
     /// <param name="precision">Distance below which the polygons are considered colliding. Must not be negative.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
     public static bool HasCollision(Vector2[] a, Vector2[] b, double precision = _precision)
     {
@@ -119,7 +124,8 @@ public static partial class OpenGjk
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="precision">Distance below which the polygons are considered colliding. Must not be negative.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
     public static bool HasCollision(Vector2[] a, Vector2[] b, GjkWorkspace workspace, double precision = _precision)
     {
@@ -150,6 +156,8 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second body.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first body toward the second.</param>
     /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeCollisionInformation(Vector3[] a, Vector3[] b, out Vector3 contactNormal)
     {
         return ComputeCollisionInformation(a, b, new GjkWorkspace(), out contactNormal);
@@ -166,7 +174,8 @@ public static partial class OpenGjk
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first body toward the second.</param>
     /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeCollisionInformation(Vector3[] a, Vector3[] b, GjkWorkspace workspace, out Vector3 contactNormal)
     {
         ValidateVertices(a, b);
@@ -206,6 +215,8 @@ public static partial class OpenGjk
     /// The depth and the normal are measured in the plane of the polygons, which is the whole
     /// problem for a 2D pair.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeCollisionInformation(Vector2[] a, Vector2[] b, out Vector2 contactNormal)
     {
         return ComputeCollisionInformation(a, b, new GjkWorkspace(), out contactNormal);
@@ -224,7 +235,8 @@ public static partial class OpenGjk
     /// <param name="contactNormal">Contact normal, pointing from the first polygon toward the second.</param>
     /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
     /// <inheritdoc cref="ComputeCollisionInformation(Vector2[], Vector2[], out Vector2)" path="/remarks"/>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeCollisionInformation(Vector2[] a, Vector2[] b, GjkWorkspace workspace,
         out Vector2 contactNormal)
     {
@@ -261,6 +273,8 @@ public static partial class OpenGjk
     /// <param name="contactNormal">Contact normal, pointing from the first polygon toward the second.</param>
     /// <returns><c>true</c> when the polygons overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3)" path="/remarks"/>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector2[] a, Vector2[] b, out double depth, out Vector2 contactNormal)
     {
         return TryGetPenetration(a, b, new GjkWorkspace(), out depth, out contactNormal);
@@ -278,7 +292,8 @@ public static partial class OpenGjk
     /// <param name="contactNormal">Contact normal, pointing from the first polygon toward the second.</param>
     /// <returns><c>true</c> when the polygons overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3)" path="/remarks"/>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector2[] a, Vector2[] b, GjkWorkspace workspace,
         out double depth, out Vector2 contactNormal)
     {
@@ -299,6 +314,8 @@ public static partial class OpenGjk
     /// <param name="pointB">Contact point on the second polygon, or its closest point when the polygons are apart.</param>
     /// <returns><c>true</c> when the polygons overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3, out Vector3, out Vector3)" path="/remarks"/>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector2[] a, Vector2[] b, out double depth, out Vector2 contactNormal,
         out Vector2 pointA, out Vector2 pointB)
     {
@@ -319,7 +336,8 @@ public static partial class OpenGjk
     /// <param name="pointB">Contact point on the second polygon, or its closest point when the polygons are apart.</param>
     /// <returns><c>true</c> when the polygons overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3, out Vector3, out Vector3)" path="/remarks"/>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector2[] a, Vector2[] b, GjkWorkspace workspace,
         out double depth, out Vector2 contactNormal, out Vector2 pointA, out Vector2 pointB)
     {
@@ -353,6 +371,8 @@ public static partial class OpenGjk
     /// <param name="a">Vertices of the first body.</param>
     /// <param name="b">Vertices of the second body.</param>
     /// <returns>The minimum distance between the two bodies.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector3[] a, Vector3[] b)
     {
         return ComputeMinimumDistance(a, b, out _, out _);
@@ -367,7 +387,8 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second body.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <returns>The minimum distance between the two bodies.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector3[] a, Vector3[] b, GjkWorkspace workspace)
     {
         return ComputeMinimumDistance(a, b, workspace, out _, out _);
@@ -383,6 +404,8 @@ public static partial class OpenGjk
     /// <param name="closestA">Closest point on the first body.</param>
     /// <param name="closestB">Closest point on the second body.</param>
     /// <returns>The minimum distance between the two bodies.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector3[] a, Vector3[] b, out Vector3 closestA, out Vector3 closestB)
     {
         return ComputeMinimumDistance(a, b, new GjkWorkspace(), out closestA, out closestB);
@@ -400,7 +423,8 @@ public static partial class OpenGjk
     /// <param name="closestA">Closest point on the first body.</param>
     /// <param name="closestB">Closest point on the second body.</param>
     /// <returns>The minimum distance between the two bodies.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector3[] a, Vector3[] b, GjkWorkspace workspace, out Vector3 closestA, out Vector3 closestB)
     {
         ValidateVertices(a, b);
@@ -438,6 +462,8 @@ public static partial class OpenGjk
     /// <param name="a">Vertices of the first polygon.</param>
     /// <param name="b">Vertices of the second polygon.</param>
     /// <returns>The minimum distance between the two polygons.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector2[] a, Vector2[] b)
     {
         return ComputeMinimumDistance(a, b, out _, out _);
@@ -453,7 +479,8 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second polygon.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <returns>The minimum distance between the two polygons.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector2[] a, Vector2[] b, GjkWorkspace workspace)
     {
         return ComputeMinimumDistance(a, b, workspace, out _, out _);
@@ -470,6 +497,8 @@ public static partial class OpenGjk
     /// <param name="closestA">Closest point on the first polygon.</param>
     /// <param name="closestB">Closest point on the second polygon.</param>
     /// <returns>The minimum distance between the two polygons.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector2[] a, Vector2[] b, out Vector2 closestA, out Vector2 closestB)
     {
         return ComputeMinimumDistance(a, b, new GjkWorkspace(), out closestA, out closestB);
@@ -487,7 +516,8 @@ public static partial class OpenGjk
     /// <param name="closestA">Closest point on the first polygon.</param>
     /// <param name="closestB">Closest point on the second polygon.</param>
     /// <returns>The minimum distance between the two polygons.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeMinimumDistance(Vector2[] a, Vector2[] b, GjkWorkspace workspace, out Vector2 closestA, out Vector2 closestB)
     {
         ValidateVertices(a, b);
@@ -1039,6 +1069,8 @@ public static partial class OpenGjk
     /// <param name="contactNormal">Contact normal, pointing from the first body toward the second.</param>
     /// <returns><c>true</c> when the bodies overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3)" path="/remarks"/>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector3[] a, Vector3[] b, out double depth, out Vector3 contactNormal)
     {
         return TryGetPenetration(a, b, new GjkWorkspace(), out depth, out contactNormal);
@@ -1055,7 +1087,8 @@ public static partial class OpenGjk
     /// <param name="contactNormal">Contact normal, pointing from the first body toward the second.</param>
     /// <returns><c>true</c> when the bodies overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3)" path="/remarks"/>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector3[] a, Vector3[] b, GjkWorkspace workspace,
         out double depth, out Vector3 contactNormal)
     {
@@ -1075,6 +1108,8 @@ public static partial class OpenGjk
     /// <param name="pointB">Contact point on the second body, or its closest point when the bodies are apart.</param>
     /// <returns><c>true</c> when the bodies overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3, out Vector3, out Vector3)" path="/remarks"/>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector3[] a, Vector3[] b, out double depth, out Vector3 contactNormal,
         out Vector3 pointA, out Vector3 pointB)
     {
@@ -1094,7 +1129,8 @@ public static partial class OpenGjk
     /// <param name="pointB">Contact point on the second body, or its closest point when the bodies are apart.</param>
     /// <returns><c>true</c> when the bodies overlap or touch exactly.</returns>
     /// <inheritdoc cref="TryGetPenetration(ISupportMappable, ISupportMappable, out double, out Vector3, out Vector3, out Vector3)" path="/remarks"/>
-    /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
+    /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static bool TryGetPenetration(Vector3[] a, Vector3[] b, GjkWorkspace workspace,
         out double depth, out Vector3 contactNormal, out Vector3 pointA, out Vector3 pointB)
     {
@@ -1378,7 +1414,7 @@ public static partial class OpenGjk
 
     private static void ValidatePrecision(double precision)
     {
-        if (precision < 0)
+        if (!(precision >= 0)) // also rejects NaN
         {
             throw new ArgumentOutOfRangeException(nameof(precision), precision, "Precision must not be negative.");
         }
@@ -1625,14 +1661,22 @@ public static partial class OpenGjk
                 }
             }
 
+            // Upstream's absolute tolerances here stopped the loop while v was still above the
+            // zero flush after it, so overlapping bodies came out as a tiny positive distance:
+            // bodies smaller than unit size, or any v that is rounding noise around a simplex
+            // through the origin. The progress test shrinks with the squared size of the
+            // Minkowski difference (capped at 1, so larger bodies keep upstream's value) and the
+            // null-v test uses the flush's own threshold.
+            double norm2Size = Math.Max(norm2WMax, Norm2(w));
+
             // Test first exit condition
             double exceedTol_rel = Norm2(v) - DotProduct(v, w);
-            if (exceedTol_rel <= (eps_rel * Norm2(v)) || exceedTol_rel < eps_tot)
+            if (exceedTol_rel <= (eps_rel * Norm2(v)) || exceedTol_rel < eps_tot * Math.Min(1, norm2Size))
             {
                 break;
             }
 
-            if (Norm2(v) < eps_rel2)
+            if (Norm2(v) < eps_tot * eps_tot * norm2Size)
             {
                 break;
             }
@@ -1674,7 +1718,16 @@ public static partial class OpenGjk
 
         if (collisionPrecision < 0)
         {
+            // The witness routines drop vertices whose barycentric weight rounds to zero, and on a
+            // sliver simplex those can be the ones enclosing the origin. EPA starts from this
+            // simplex and needs the origin inside, so the vertices are put back afterwards.
+            int nVrtx = s.NVrtx;
+            Array.Copy(s.Vrtx, scratch.SavedVrtx, s.Vrtx.Length);
+            Array.Copy(s.VrtxIdx, scratch.SavedVrtxIdx, s.VrtxIdx.Length);
             ComputeWitnesses(bd1, bd2, s);
+            s.NVrtx = nVrtx;
+            Array.Copy(scratch.SavedVrtx, s.Vrtx, s.Vrtx.Length);
+            Array.Copy(scratch.SavedVrtxIdx, s.VrtxIdx, s.VrtxIdx.Length);
         }
 
         // Overlapping bodies leave the search direction at the origin up to rounding, so the
@@ -1714,7 +1767,7 @@ public static partial class OpenGjk
         return x * x + y * y + z * z;
     }
 
-    private static void SubAlgorithm(GkSimplex s, double[] v)
+    internal static void SubAlgorithm(GkSimplex s, double[] v)
     {
         switch (s.NVrtx)
         {
@@ -1750,7 +1803,7 @@ public static partial class OpenGjk
         }
     }
 
-    private static bool Hff1(double[] p, double[] q)
+    internal static bool Hff1(double[] p, double[] q)
     {
         double tmp = 0;
 
@@ -1809,9 +1862,8 @@ public static partial class OpenGjk
                 if (hff1f_s13)
                 {
                     bool hff2f_32 = !Hff2(s1p, s3p, s2p);
-                    if (hff2f_32)
+                    if (hff2f_32 && ProjectOnPlane(s1p, s2p, s3p, v))
                     {
-                        ProjectOnPlane(s1p, s2p, s3p, v);
                         return;
                     }
                     else
@@ -1821,25 +1873,21 @@ public static partial class OpenGjk
                         return;
                     }
                 }
-                else
+                else if (ProjectOnPlane(s1p, s2p, s3p, v))
                 {
-                    ProjectOnPlane(s1p, s2p, s3p, v);
                     return;
                 }
             }
-            else
-            {
-                ProjectOnLine(s1p, s2p, v);
-                S2DRegion12(s);
-                return;
-            }
+
+            ProjectOnLine(s1p, s2p, v);
+            S2DRegion12(s);
+            return;
         }
         else if (hff1f_s13)
         {
             bool hff2f_32 = !Hff2(s1p, s3p, s2p);
-            if (hff2f_32)
+            if (hff2f_32 && ProjectOnPlane(s1p, s2p, s3p, v))
             {
-                ProjectOnPlane(s1p, s2p, s3p, v);
                 return;
             }
             else
@@ -1856,7 +1904,7 @@ public static partial class OpenGjk
         }
     }
 
-    private static bool Hff2(double[] p, double[] q, double[] r)
+    internal static bool Hff2(double[] p, double[] q, double[] r)
     {
         double pqX = q[0] - p[0], pqY = q[1] - p[1], pqZ = q[2] - p[2];
         double prX = r[0] - p[0], prY = r[1] - p[1], prZ = r[2] - p[2];
@@ -1880,7 +1928,10 @@ public static partial class OpenGjk
         c[2] = a[0] * b[1] - a[1] * b[0];
     }
 
-    private static void ProjectOnPlane(double[] p, double[] q, double[] r, double[] v)
+    // Returns false for a zero-area triangle, whose projection is 0/0 (NaN). S2D meets one when
+    // rounding at large coordinates lets GJK re-add a support point that is already a vertex
+    // (mostly planar inputs), and falls back to an edge. S3D ignores the result as before.
+    private static bool ProjectOnPlane(double[] p, double[] q, double[] r, double[] v)
     {
         double pqX = p[0] - q[0], pqY = p[1] - q[1], pqZ = p[2] - q[2];
         double prX = p[0] - r[0], prY = p[1] - r[1], prZ = p[2] - r[2];
@@ -1889,11 +1940,13 @@ public static partial class OpenGjk
         double nY = pqZ * prX - pqX * prZ;
         double nZ = pqX * prY - pqY * prX;
 
-        double tmp = (nX * p[0] + nY * p[1] + nZ * p[2]) / Norm2(nX, nY, nZ);
+        double norm2 = Norm2(nX, nY, nZ);
+        double tmp = (nX * p[0] + nY * p[1] + nZ * p[2]) / norm2;
 
         v[0] = nX * tmp;
         v[1] = nY * tmp;
         v[2] = nZ * tmp;
+        return norm2 != 0;
     }
 
     private static void S2DRegion13(GkSimplex s)
@@ -2380,7 +2433,7 @@ public static partial class OpenGjk
             + p[2] * (q[0] * r[1] - r[0] * q[1]);
     }
 
-    private static bool Hff3(double[] p, double[] q, double[] r)
+    internal static bool Hff3(double[] p, double[] q, double[] r)
     {
         double nX = q[1] * r[2] - q[2] * r[1];
         double nY = q[2] * r[0] - q[0] * r[2];
@@ -2703,7 +2756,11 @@ public static partial class OpenGjk
         face.Normal[2] = e0X * e1Y - e0Y * e1X;
         double normSq = Norm2(face.Normal);
 
-        if (normSq > _gkEpsilon * _gkEpsilon)
+        // normSq has units of length^4, so a fixed threshold discarded every face of bodies below
+        // about 1e-8 and the small late faces of curved bodies from about 1e-6. Scaling it by the
+        // edge lengths (capped at 1, so faces with edges of unit length or more keep the old
+        // threshold) only discards faces that are degenerate relative to their own size.
+        if (normSq > _gkEpsilon * _gkEpsilon * Math.Min(1, Norm2(e0X, e0Y, e0Z) * Norm2(e1X, e1Y, e1Z)))
         {
             double norm = Math.Sqrt(normSq);
             for (int i = 0; i < 3; i++)
@@ -3067,9 +3124,10 @@ public static partial class OpenGjk
                 }
             }
 
-            // Find the closest face
+            // Find the closest face. Upstream starts this search at 1e10, which never selects a
+            // face of a body larger than that and left its depth at 0.
             int closestFace = -1;
-            double closestDistance = 1e10;
+            double closestDistance = double.MaxValue;
 
             for (int i = 0; i < poly.MaxFaceIndex; ++i)
             {
@@ -3299,7 +3357,7 @@ public static partial class OpenGjk
             }
 
             int closestFace = -1;
-            double closestDistance = 1e10;
+            double closestDistance = double.MaxValue;
             for (int i = 0; i < poly.MaxFaceIndex; ++i)
             {
                 if (!poly.Faces[i].Valid)

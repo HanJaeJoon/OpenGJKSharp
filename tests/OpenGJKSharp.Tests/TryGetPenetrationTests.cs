@@ -178,12 +178,13 @@ public class TryGetPenetrationTests
         double[] a = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
         double[] b = [0.5, 0, 0, 1.5, 0, 0, 0.5, 1, 0, 0.5, 0, 1];
 
+        Span<double> expectedNormal = stackalloc double[3];
+        Span<double> normal = stackalloc double[3];
+
         for (int i = 0; i < 5; i++)
         {
-            Span<double> expectedNormal = stackalloc double[3];
             bool expected = OpenGjk.TryGetPenetration(a, b, expectedNormal, out double expectedDepth);
 
-            Span<double> normal = stackalloc double[3];
             bool actual = OpenGjk.TryGetPenetration(a, b, workspace, normal, out double depth);
 
             Assert.Equal(expected, actual);

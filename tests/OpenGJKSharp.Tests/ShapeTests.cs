@@ -131,6 +131,19 @@ public class ShapeTests
         Assert.Equal(1.0, box.Orientation.Length(), 5);
     }
 
+    [Theory]
+    [InlineData(1e20f)]  // the squared length overflows float
+    [InlineData(1e-20f)] // the squared length underflows float
+    public void Should_NormalizeOrientation_When_QuaternionLengthIsExtreme(float scale)
+    {
+        var box = new Box(Vector3.Zero, Vector3.One, new Quaternion(0, 0, scale, scale));
+        var posed = new TransformedShape(new Sphere(Vector3.Zero, 1f), new Quaternion(0, 0, scale, scale), Vector3.Zero);
+
+        Assert.Equal(1.0, box.Orientation.Length(), 5);
+        Assert.Equal(1.0, posed.Rotation.Length(), 5);
+        Assert.True(OpenGjk.HasCollision(box, new Sphere(new Vector3(1.5f, 0, 0), 1f)));
+    }
+
     [Fact]
     public void Should_ReturnFurthestVertex_When_ConvexHullSupportIsQueried()
     {

@@ -86,4 +86,10 @@ internal sealed class GkScratch
 
     /// <summary>Results of <see cref="OpenGjk"/>'s Hff1 tests, indexed by simplex vertex.</summary>
     public bool[] Hff1Tests { get; } = new bool[3];
+
+    /// <summary>Copy of the final GJK simplex vertices, kept while the witness points are computed.</summary>
+    public double[,] SavedVrtx { get; } = new double[4, 3];
+
+    /// <summary>Body point ids behind <see cref="SavedVrtx"/>.</summary>
+    public int[,] SavedVrtxIdx { get; } = new int[4, 2];
 }
