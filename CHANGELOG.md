@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-22
+
+Bug fixes only; the public API is unchanged. Some results change value, all of them answers
+that were wrong before.
+
+### Fixed
+
+- Overlapping bodies are no longer reported as a tiny distance apart. Two GJK stopping tests
+  used absolute tolerances, so the search could stop with a residual of about 1e-12 that the
+  zero test then rejected: `ComputeMinimumDistance` returned that residual instead of 0,
+  `ComputeCollisionInformation` returned it as a positive (separated) distance and
+  `TryGetPenetration` returned false, while `HasCollision` answered true. It affected nearly
+  every overlapping pair of spheres smaller than about 1e-3 and polytopes smaller than about
+  1e-6, and a few pairs of ordinary size (3 of 2000 unit capsule pairs; 32 of 2000 unit sphere
+  pairs placed 1e3 from the origin). Queries now behave the same when a scene is scaled down:
+  spheres and capsules down to about 1e-8, double-precision coordinates down to about 1e-9.
+  Rotated boxes are reliable down to about 1e-5, where float rotation error takes over.
+- EPA no longer overestimates the penetration depth of nearly touching curved pairs. The
+  closest-point step dropped simplex vertices that EPA needed, so EPA could start with the
+  origin outside its polytope and report a depth far above the overlap (0.14 for a sphere and a
+  box overlapping by 1e-6; about 1 in 600 nearly touching sphere-box pairs was off by more than
+  1e-4). Only pairs overlapping by less than about 1e-4 change.
+- `ComputeMinimumDistance` no longer returns NaN for flat pairs (`Vector2[]`, coplanar
+  `Vector3[]` or coordinates) at coordinates of about 1e2 and up. About 1 in 1000 such pairs
+  hit a zero-area triangle; `HasCollision` then answered false and `TryGetPenetration` true.
+- `TryGetPenetration` and `ComputeCollisionInformation` report the depth of bodies larger than
+  1e10 instead of 0 with a zero normal.
+- `HasCollision` throws `ArgumentOutOfRangeException` for a NaN `precision` instead of always
+  returning false.
+- `Box` and `TransformedShape` normalize a rotation whose squared length overflows or
+  underflows `float` (components around 1e20 or 1e-20) instead of collapsing the shape to a
+  point or leaving the rotation non-unit.
+- The XML documentation of the `Vector3[]` and `Vector2[]` overloads lists the exceptions they
+  throw for null, empty and non-finite input.
+
 ## [0.7.0] - 2026-11-01
 
 ### Added
@@ -231,7 +266,8 @@ Read this section before upgrading from 0.5.0. The
 
 - Initial release: GJK minimum distance and `HasCollision` for convex polyhedra (`Vector3[]`) and flat polygons (`Vector2[]`)
 
-[Unreleased]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.4.0...v0.5.0
