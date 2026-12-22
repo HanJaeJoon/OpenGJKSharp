@@ -12,11 +12,12 @@ the EPA (Expanding Polytope Algorithm) to compute the penetration depth and cont
 ``` c#
 double distance = OpenGjk.ComputeCollisionInformation(a, b, out Vector3 contactNormal);
 
-if (distance < 0)
+if (distance <= 0)
 {
     // Colliding: -distance is the penetration depth, and contactNormal is a unit vector
     // pointing from the first body toward the second - move b along it (or a against it)
-    // by the depth to separate them.
+    // by the depth to separate them. Bodies that exactly touch return 0 (it may be
+    // negative zero, so test with <= and not with < 0) and a depth of 0.
     Console.WriteLine($"Penetration depth: {-distance}, normal: {contactNormal}");
 }
 else
@@ -63,8 +64,18 @@ returned normal direction is arbitrary (still unit length).
 
 The depth is exact for polyhedra. Curved shapes (spheres, capsules, and custom support
 mappings) cannot be resolved exactly by a finite polytope, so their depth is reported as a
-slight overestimate - within about 0.3% for spheres, even when one body is fully inside the
-other - rather than an underestimate, so pushing the bodies apart by it always separates them.
+slight overestimate rather than an underestimate, so pushing the bodies apart by it always
+separates them. The overestimate is within about 0.3% of the depth for spheres and capsules,
+even when one body is fully inside the other. For an overlap shallower than about 1% of the
+shape size it is a few 1e-6 of the size instead, which can be a larger share of so small a
+depth.
+
+`HasCollision` and `TryGetPenetration` can disagree on a pair that is almost touching.
+`HasCollision(a, b)` answers true when the minimum distance is at or below its `precision`,
+an absolute distance that defaults to 1e-6 and is not scaled with the bodies, so bodies
+5e-7 apart collide for `HasCollision` and are separated for `TryGetPenetration` and
+`ComputeCollisionInformation`. Pass `precision: 0` to get the same verdict from all three,
+and do so for bodies smaller than about 1e-5, where 1e-6 is a visible part of their size.
 
 ## Minimum distance and closest points
 
@@ -146,8 +157,9 @@ if (OpenGjk.TryGetPenetration(a, b, normal, out double depth))
 }
 ```
 
-These overloads replace the legacy `CsFunction` (the obsolete openGJK C interface,
-which took a `[3, n]` array); they are the same algorithm with a fuller result set.
+These overloads replaced the legacy `CsFunction` (the openGJK C interface, which took a
+`[3, n]` array and was removed in 1.0.0); they are the same algorithm with a fuller result
+set. See the [migration guide](migration.md#from-07x-to-100).
 
 ## Reusing buffers in a query loop (`GjkWorkspace`)
 
@@ -231,6 +243,12 @@ coordinates far from the origin, where float support points are coarser than tha
 about 6e-5 at 1e3). A ray that starts inside the shape or within the touch distance of it,
 or a sweep whose shapes overlap or touch at the start, reports a hit with fraction 0 and a
 zero normal - use `TryGetPenetration` to separate such a pair.
+
+The two normals point opposite ways, as the sample shows. `TryCastRay` returns the outward
+surface normal of the shape at the hit, which faces back toward the ray origin. `TryCastShape`
+returns the contact normal from the moving shape toward the static one, the same "first body
+toward second" convention as `TryGetPenetration`. Sweeping a tiny sphere instead of casting a
+ray therefore gives the negated normal.
 
 The normal is exact on flat faces (except within the touch distance of an edge, where it may
 lean toward the adjacent face). On curved surfaces it lags the true normal by about 1e-3 near

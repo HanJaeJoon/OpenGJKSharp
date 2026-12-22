@@ -37,9 +37,19 @@ namespace OpenGJKSharp;
 /// </description></item>
 /// <item><description>
 /// <b>Penetration depth.</b> Exact for polyhedra. Curved shapes cannot be resolved exactly by
-/// a finite polytope, so their depth is reported as a slight overestimate (within about 0.3%
-/// for spheres) rather than an underestimate - pushing the bodies apart by it always resolves
-/// the penetration.
+/// a finite polytope, so their depth is reported as a slight overestimate rather than an
+/// underestimate - pushing the bodies apart by it always resolves the penetration. The
+/// overestimate is within about 0.3% of the depth for spheres and capsules, or a few 1e-6 of
+/// the shape size when the overlap is shallower than about 1% of the size, where that is
+/// the larger of the two.
+/// </description></item>
+/// <item><description>
+/// <b>Collision tolerance.</b> <c>HasCollision</c> answers true when the minimum distance is
+/// at or below its <c>precision</c>, an absolute distance that defaults to 1e-6 and is not
+/// scaled with the bodies. Bodies up to that far apart therefore count as colliding, while
+/// <c>TryGetPenetration</c> and <c>ComputeCollisionInformation</c> report them as separated,
+/// and bodies smaller than about 1e-6 collide with anything within reach of the default.
+/// Pass <c>precision: 0</c> for the same verdict as <c>TryGetPenetration</c>.
 /// </description></item>
 /// <item><description>
 /// <b>Precision.</b> Internal math runs in double precision. The <see cref="Vector3"/> and
@@ -58,11 +68,11 @@ public static partial class OpenGjk
     /// </summary>
     /// <param name="a">Vertices of the first body.</param>
     /// <param name="b">Vertices of the second body.</param>
-    /// <param name="precision">Distance below which the bodies are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the bodies are considered colliding; it is not scaled with the bodies. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(Vector3[] a, Vector3[] b, double precision = _precision)
     {
         return HasCollision(a, b, new GjkWorkspace(), precision);
@@ -75,11 +85,11 @@ public static partial class OpenGjk
     /// <param name="a">Vertices of the first body.</param>
     /// <param name="b">Vertices of the second body.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
-    /// <param name="precision">Distance below which the bodies are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the bodies are considered colliding; it is not scaled with the bodies. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(Vector3[] a, Vector3[] b, GjkWorkspace workspace, double precision = _precision)
     {
         ValidateVertices(a, b);
@@ -105,11 +115,11 @@ public static partial class OpenGjk
     /// </summary>
     /// <param name="a">Vertices of the first polygon.</param>
     /// <param name="b">Vertices of the second polygon.</param>
-    /// <param name="precision">Distance below which the polygons are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the polygons are considered colliding; it is not scaled with the polygons. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(Vector2[] a, Vector2[] b, double precision = _precision)
     {
         return HasCollision(a, b, new GjkWorkspace(), precision);
@@ -122,11 +132,11 @@ public static partial class OpenGjk
     /// <param name="a">Vertices of the first polygon.</param>
     /// <param name="b">Vertices of the second polygon.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
-    /// <param name="precision">Distance below which the polygons are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the polygons are considered colliding; it is not scaled with the polygons. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(Vector2[] a, Vector2[] b, GjkWorkspace workspace, double precision = _precision)
     {
         ValidateVertices(a, b);
@@ -155,7 +165,7 @@ public static partial class OpenGjk
     /// <param name="a">Vertices of the first body.</param>
     /// <param name="b">Vertices of the second body.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first body toward the second.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeCollisionInformation(Vector3[] a, Vector3[] b, out Vector3 contactNormal)
@@ -173,7 +183,7 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second body.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first body toward the second.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
     public static double ComputeCollisionInformation(Vector3[] a, Vector3[] b, GjkWorkspace workspace, out Vector3 contactNormal)
@@ -210,7 +220,7 @@ public static partial class OpenGjk
     /// <param name="a">Vertices of the first polygon.</param>
     /// <param name="b">Vertices of the second polygon.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first polygon toward the second.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <remarks>
     /// The depth and the normal are measured in the plane of the polygons, which is the whole
     /// problem for a 2D pair.
@@ -233,7 +243,7 @@ public static partial class OpenGjk
     /// <param name="b">Vertices of the second polygon.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first polygon toward the second.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <inheritdoc cref="ComputeCollisionInformation(Vector2[], Vector2[], out Vector2)" path="/remarks"/>
     /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
     /// <exception cref="ArgumentException">An array is empty or a coordinate is not finite.</exception>
@@ -550,10 +560,10 @@ public static partial class OpenGjk
     /// </summary>
     /// <param name="a">Coordinates of the first body as consecutive (x, y, z) triples.</param>
     /// <param name="b">Coordinates of the second body as consecutive (x, y, z) triples.</param>
-    /// <param name="precision">Distance below which the bodies are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the bodies are considered colliding; it is not scaled with the bodies. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentException">A span is empty, its length is not a multiple of 3, or a coordinate is not finite.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(ReadOnlySpan<double> a, ReadOnlySpan<double> b, double precision = _precision)
     {
         return HasCollision(a, b, new GjkWorkspace(), precision);
@@ -566,11 +576,11 @@ public static partial class OpenGjk
     /// <param name="a">Coordinates of the first body as consecutive (x, y, z) triples.</param>
     /// <param name="b">Coordinates of the second body as consecutive (x, y, z) triples.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
-    /// <param name="precision">Distance below which the bodies are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the bodies are considered colliding; it is not scaled with the bodies. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
     /// <exception cref="ArgumentException">A span is empty, its length is not a multiple of 3, or a coordinate is not finite.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(ReadOnlySpan<double> a, ReadOnlySpan<double> b, GjkWorkspace workspace, double precision = _precision)
     {
         ValidateCoordinates(a, b);
@@ -703,7 +713,7 @@ public static partial class OpenGjk
     /// <param name="a">Coordinates of the first body as consecutive (x, y, z) triples.</param>
     /// <param name="b">Coordinates of the second body as consecutive (x, y, z) triples.</param>
     /// <param name="contactNormal">Receives the contact normal, pointing from the first body toward the second. Must hold at least 3 elements.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <exception cref="ArgumentException">A span is empty, its length is not a multiple of 3, a coordinate is not finite,
     /// or <paramref name="contactNormal"/> is shorter than 3 elements.</exception>
     public static double ComputeCollisionInformation(ReadOnlySpan<double> a, ReadOnlySpan<double> b, Span<double> contactNormal)
@@ -721,7 +731,7 @@ public static partial class OpenGjk
     /// <param name="b">Coordinates of the second body as consecutive (x, y, z) triples.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="contactNormal">Receives the contact normal, pointing from the first body toward the second. Must hold at least 3 elements.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="workspace"/> is null.</exception>
     /// <exception cref="ArgumentException">A span is empty, its length is not a multiple of 3, a coordinate is not finite,
     /// or <paramref name="contactNormal"/> is shorter than 3 elements.</exception>
@@ -761,10 +771,10 @@ public static partial class OpenGjk
     /// </summary>
     /// <param name="a">The first shape.</param>
     /// <param name="b">The second shape.</param>
-    /// <param name="precision">Distance below which the shapes are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the shapes are considered colliding; it is not scaled with the shapes. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(ISupportMappable a, ISupportMappable b, double precision = _precision)
     {
         return HasCollision(a, b, new GjkWorkspace(), precision);
@@ -777,10 +787,10 @@ public static partial class OpenGjk
     /// <param name="a">The first shape.</param>
     /// <param name="b">The second shape.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
-    /// <param name="precision">Distance below which the shapes are considered colliding. Must not be negative.</param>
+    /// <param name="precision">Absolute distance at or below which the shapes are considered colliding; it is not scaled with the shapes. Must not be negative or NaN.</param>
     /// <returns><c>true</c> when the minimum distance is within <paramref name="precision"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="precision"/> is negative or NaN.</exception>
     public static bool HasCollision(ISupportMappable a, ISupportMappable b, GjkWorkspace workspace, double precision = _precision)
     {
         ValidateShapes(a, b);
@@ -895,7 +905,7 @@ public static partial class OpenGjk
     /// <param name="a">The first shape.</param>
     /// <param name="b">The second shape.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first shape toward the second.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/> or <paramref name="b"/> is null.</exception>
     public static double ComputeCollisionInformation(ISupportMappable a, ISupportMappable b, out Vector3 contactNormal)
     {
@@ -912,7 +922,7 @@ public static partial class OpenGjk
     /// <param name="b">The second shape.</param>
     /// <param name="workspace">Scratch memory reused across queries. Must not be shared by concurrent queries.</param>
     /// <param name="contactNormal">Contact normal, pointing from the first shape toward the second.</param>
-    /// <returns>Positive separation distance, or negative penetration depth on collision.</returns>
+    /// <returns>Positive separation distance, or negative penetration depth on collision. Exactly touching bodies return 0, which may be negative zero.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="a"/>, <paramref name="b"/> or <paramref name="workspace"/> is null.</exception>
     public static double ComputeCollisionInformation(ISupportMappable a, ISupportMappable b, GjkWorkspace workspace, out Vector3 contactNormal)
     {
@@ -1486,47 +1496,6 @@ public static partial class OpenGjk
     #region OpenGJK ported from https://github.com/MattiaMontanari/openGJK
 
     /// <summary>
-    /// Computes the minimum distance between two bodies given as [3, n] coordinate arrays.
-    /// Kept for compatibility with the original openGJK C interface.
-    /// </summary>
-    /// <param name="nCoordsA">Number of points of the first body.</param>
-    /// <param name="inCoordsA">Coordinates of the first body as a [3, n] array (x/y/z rows).</param>
-    /// <param name="nCoordsB">Number of points of the second body.</param>
-    /// <param name="inCoordsB">Coordinates of the second body as a [3, n] array (x/y/z rows).</param>
-    /// <returns>The minimum distance between the two bodies.</returns>
-    [Obsolete("Use ComputeMinimumDistance(ReadOnlySpan<double>, ReadOnlySpan<double>) for double precision input (coordinates as consecutive x, y, z triples instead of a [3, n] array), or ComputeMinimumDistance(Vector3[], Vector3[]). Add the GjkWorkspace overload to avoid per-query allocation.")]
-    public static double CsFunction(int nCoordsA, double[,] inCoordsA, int nCoordsB, double[,] inCoordsB)
-    {
-        double[][] pinCoordsA = new double[nCoordsA][];
-        for (int j = 0; j < nCoordsA; j++)
-        {
-            pinCoordsA[j] = [inCoordsA[0, j], inCoordsA[1, j], inCoordsA[2, j]];
-        }
-
-        double[][] pinCoordsB = new double[nCoordsB][];
-        for (int j = 0; j < nCoordsB; j++)
-        {
-            pinCoordsB[j] = [inCoordsB[0, j], inCoordsB[1, j], inCoordsB[2, j]];
-        }
-
-        var bd1 = new GkPolytope
-        {
-            Coord = pinCoordsA,
-            NumPoints = nCoordsA,
-        };
-        var bd2 = new GkPolytope
-        {
-            Coord = pinCoordsB,
-            NumPoints = nCoordsB,
-        };
-
-        // Compute minimum distance using GJK algorithm
-        double distance = ComputeMinimumDistance(bd1, bd2);
-
-        return distance;
-    }
-
-    /// <summary>
     /// Computes the minimum distance between two convex polytopes using the GJK algorithm.
     /// </summary>
     /// <param name="bd1">The first body.</param>
@@ -1671,12 +1640,21 @@ public static partial class OpenGjk
 
             // Test first exit condition
             double exceedTol_rel = Norm2(v) - DotProduct(v, w);
-            if (exceedTol_rel <= (eps_rel * Norm2(v)) || exceedTol_rel < eps_tot * Math.Min(1, norm2Size))
+            if (exceedTol_rel <= (eps_rel * Norm2(v))
+                || (exceedTol_rel < eps_tot * Math.Min(1, norm2Size) && DotProduct(v, w) > 0))
             {
                 break;
             }
 
             if (Norm2(v) < eps_tot * eps_tot * norm2Size)
+            {
+                break;
+            }
+
+            // A support point the simplex already holds means no further progress; only rounding
+            // at large coordinates gets here past the test above. Adding it again would make a
+            // zero-area simplex, whose projection is 0/0.
+            if (IsVertexOf(s, w))
             {
                 break;
             }
@@ -1774,6 +1752,19 @@ public static partial class OpenGjk
         }
 
         return Math.Sqrt(norm2);
+    }
+
+    private static bool IsVertexOf(GkSimplex s, double[] point)
+    {
+        for (int i = 0; i < s.NVrtx; i++)
+        {
+            if (s.Vrtx[i, 0] == point[0] && s.Vrtx[i, 1] == point[1] && s.Vrtx[i, 2] == point[2])
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static double DotProduct(double[] a, double[] b)
@@ -3483,7 +3474,7 @@ public static partial class OpenGjk
         for (int candidate = 0; candidate < candidates; ++candidate)
         {
             SelectGrowthDirection(poly, candidate, direction);
-            if (Norm2(direction) <= _gkEpsilon * _gkEpsilon)
+            if (Norm2(direction) == 0)
             {
                 continue;
             }

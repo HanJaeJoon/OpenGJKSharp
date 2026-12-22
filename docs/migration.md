@@ -2,6 +2,35 @@
 
 [README](../README.md) | [Usage guide](usage.md) | [Migration guide](migration.md)
 
+## From 0.7.x to 1.0.0
+
+1.0.0 removes one method, `OpenGjk.CsFunction`. Nothing else in the 0.7.x API changed, so code that
+does not call it needs no edits.
+
+### `CsFunction` is removed
+
+`CsFunction` (the legacy openGJK C interface, `[Obsolete]` since 0.3.0) is gone, and code calling it
+fails to compile with CS0117. Use `OpenGjk.ComputeMinimumDistance(ReadOnlySpan<double>,
+ReadOnlySpan<double>)`: it is the same algorithm in the same double precision, and its sibling
+overloads also report witness points and penetration depth. `CsFunction` took an `[axis, point]`
+array; the replacement takes consecutive (x, y, z) triples:
+
+``` c#
+// 0.7.x
+double[,] a = { { 0, 1, 0 }, { 0, 0, 1 }, { 0, 0, 0 } };   // [axis, point]
+double[,] b = { { 2, 3, 2 }, { 0, 0, 1 }, { 0, 0, 0 } };
+double distance = OpenGjk.CsFunction(3, a, 3, b);
+
+// 1.0.0
+double[] a = [0, 0, 0, 1, 0, 0, 0, 1, 0];                 // (x, y, z) triples
+double[] b = [2, 0, 0, 3, 0, 0, 2, 1, 0];
+double distance = OpenGjk.ComputeMinimumDistance(a, b);
+```
+
+There is no point count argument: the length of the span decides, so if you passed a count smaller
+than the array, pass only that many triples. NaN and infinite coordinates now throw
+`ArgumentException`.
+
 ## From 0.5.0 to 0.6.0
 
 0.6.0 removes two types from the public surface and fixes four results that used to be wrong.
@@ -56,22 +85,10 @@ already in use throws `InvalidOperationException` instead of quietly returning a
 
 ### `CsFunction` callers
 
-`CsFunction` (the legacy openGJK C interface, `[Obsolete]` since 0.4.0) still exists but is
-superseded by the `ReadOnlySpan<double>` overloads, which are the same algorithm with the full
-result set - witness points and penetration depth, not just the distance. It took a `[axis, point]`
-array; the new overloads take consecutive (x, y, z) triples:
-
-``` c#
-// 0.5.0
-double[,] a = { { 0, 1, 0 }, { 0, 0, 1 }, { 0, 0, 0 } };   // [axis, point]
-double[,] b = { { 2, 3, 2 }, { 0, 0, 1 }, { 0, 0, 0 } };
-double distance = OpenGjk.CsFunction(3, a, 3, b);
-
-// 0.6.0
-double[] a = [0, 0, 0, 1, 0, 0, 0, 1, 0];                 // (x, y, z) triples
-double[] b = [2, 0, 0, 3, 0, 0, 2, 1, 0];
-double distance = OpenGjk.ComputeMinimumDistance(a, b);
-```
+`CsFunction` (the legacy openGJK C interface, `[Obsolete]` since 0.3.0) still existed in 0.6.0 and
+0.7.x and is removed in 1.0.0. The `ReadOnlySpan<double>` overloads added in 0.6.0 replace it, so
+you can switch before upgrading to 1.0.0 - see [From 0.7.x to 1.0.0](#from-07x-to-100) for the
+before/after code.
 
 ### Results that changed
 

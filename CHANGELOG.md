@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** `OpenGjk.CsFunction` (the legacy openGJK C interface, `[Obsolete]` since 0.3.0).
+  Use `ComputeMinimumDistance(ReadOnlySpan<double>, ReadOnlySpan<double>)`, which runs the same
+  algorithm in the same double precision but takes consecutive (x, y, z) triples instead of a
+  `[3, n]` array. The [migration guide](docs/migration.md#from-07x-to-100) has before/after code.
+
+### Fixed
+
+- `ComputeMinimumDistance` no longer returns NaN for some nearly touching pairs with a rotated
+  `Box` at coordinates around 1e6. Rounding let GJK add a support point its simplex already
+  held, and the zero-area simplex projected to 0/0.
+- A shallow overlap of a curved shape is reported as separated less often (a unit sphere
+  overlapping a rotated box by 2e-6 came back as 6e-10 apart). GJK could stop on its absolute
+  tolerance before it had found a separating plane. About a quarter of the known cases are
+  fixed; the rest hit the iteration limit. In return a few pairs separated by less than
+  about 4e-7 of their size are now reported as touching (13 of 357,000 tested pairs, none at
+  the default `HasCollision` precision).
+- `TryGetPenetration` no longer reports a depth of the size of the shapes, with a normal 90
+  degrees off, for a sphere barely overlapping a capsule at a scale of 1e-6. A thin simplex was
+  taken for a flat one because its area was compared with an absolute threshold.
+
 ## [0.7.1] - 2026-12-22
 
 Bug fixes only; the public API is unchanged. Some results change value, all of them answers

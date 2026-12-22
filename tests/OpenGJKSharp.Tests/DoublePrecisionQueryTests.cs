@@ -1,3 +1,4 @@
+using OpenGJKSharp.Models;
 using System.Numerics;
 
 namespace OpenGJKSharp.Tests;
@@ -31,7 +32,7 @@ public class DoublePrecisionQueryTests
     }
 
     [Fact]
-    public void Should_MatchObsoleteCsFunction_When_SameBodiesAreQueried()
+    public void Should_MatchPolytopeOverload_When_SameBodiesAreQueried()
     {
         var random = new Random(20260804);
 
@@ -42,9 +43,7 @@ public class DoublePrecisionQueryTests
             double[] a = RandomCoordinates(random, countA);
             double[] b = RandomCoordinates(random, countB);
 
-#pragma warning disable CS0618 // the replaced API is exactly what this test compares against
-            double expected = OpenGjk.CsFunction(countA, ToLegacyLayout(a), countB, ToLegacyLayout(b));
-#pragma warning restore CS0618
+            double expected = OpenGjk.ComputeMinimumDistance(ToGkPolytope(a), ToGkPolytope(b));
             double actual = OpenGjk.ComputeMinimumDistance(a, b);
 
             Assert.Equal(expected, actual);
@@ -161,17 +160,16 @@ public class DoublePrecisionQueryTests
         return coordinates;
     }
 
-    private static double[,] ToLegacyLayout(double[] coordinates)
+    // Fills Coord by hand rather than through GkPolytope.Load, which is part of what is tested.
+    private static GkPolytope ToGkPolytope(double[] coordinates)
     {
         int count = coordinates.Length / 3;
-        var legacy = new double[3, count];
+        var points = new double[count][];
         for (int i = 0; i < count; i++)
         {
-            legacy[0, i] = coordinates[i * 3];
-            legacy[1, i] = coordinates[(i * 3) + 1];
-            legacy[2, i] = coordinates[(i * 3) + 2];
+            points[i] = [coordinates[i * 3], coordinates[(i * 3) + 1], coordinates[(i * 3) + 2]];
         }
 
-        return legacy;
+        return new GkPolytope { NumPoints = count, Coord = points };
     }
 }

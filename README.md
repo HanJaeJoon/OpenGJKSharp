@@ -73,7 +73,7 @@ The following image illustrates the collision between the two cubes:
 | Document | Contents |
 |---|---|
 | [Usage guide](https://github.com/HanJaeJoon/OpenGJKSharp/blob/main/docs/usage.md) | Penetration depth (EPA), minimum distance, 2D and flat geometry, double precision, `GjkWorkspace`, ray and shape casts, shapes |
-| [Migration guide](https://github.com/HanJaeJoon/OpenGJKSharp/blob/main/docs/migration.md) | Breaking changes in 0.6.0 and 0.3.0, with before/after code |
+| [Migration guide](https://github.com/HanJaeJoon/OpenGJKSharp/blob/main/docs/migration.md) | Breaking changes in 1.0.0, 0.6.0 and 0.3.0, with before/after code |
 | [CHANGELOG](https://github.com/HanJaeJoon/OpenGJKSharp/blob/main/CHANGELOG.md) | Changes in each version |
 
 ## License
