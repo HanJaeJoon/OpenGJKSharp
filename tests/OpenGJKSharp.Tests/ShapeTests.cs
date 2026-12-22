@@ -132,6 +132,42 @@ public class ShapeTests
     }
 
     [Theory]
+    [InlineData(1f)]
+    [InlineData(1e-6f)]
+    [InlineData(1e-12f)]
+    [InlineData(1e-20f)]
+    public void Should_ReturnSameSupportPoint_When_DirectionIsShort(float length)
+    {
+        // Near contact GJK asks for support points along very short directions. Rotating such a
+        // direction with Vector3.Transform lost it on .NET 10 (wrong vertex, or NaN through a
+        // TransformedShape).
+        var rotation = new Quaternion(-0.6098903f, 0.33178014f, 0.6859762f, -0.21769801f);
+        var direction = Vector3.Normalize(new Vector3(0.3f, -0.5f, 0.8f));
+        var box = new Box(new Vector3(0.1f, 0.2f, 0.3f), new Vector3(1f, 0.5f, 0.25f), rotation);
+        var posed = new TransformedShape(new Capsule(new Vector3(-1, 0, 0), new Vector3(1, 0, 0), 0.5f), rotation, new Vector3(0.1f, 0.2f, 0.3f));
+
+        Assert.Equal(box.GetSupportPoint(direction), box.GetSupportPoint(direction * length));
+        Vector3 expected = posed.GetSupportPoint(direction);
+        Vector3 actual = posed.GetSupportPoint(direction * length);
+        Assert.True((expected - actual).Length() < 1e-5f, $"{actual} vs {expected}");
+    }
+
+    [Theory]
+    [InlineData(1e-3f)]
+    [InlineData(1e-5f)]
+    [InlineData(1e-6f)]
+    public void Should_ScaleSupportPoint_When_RotatedBoxIsSmall(float scale)
+    {
+        var rotation = new Quaternion(-0.6098903f, 0.33178014f, 0.6859762f, -0.21769801f);
+        var direction = new Vector3(0.3f, -0.5f, 0.8f);
+        Vector3 unit = new Box(Vector3.Zero, new Vector3(1f, 0.5f, 0.25f), rotation).GetSupportPoint(direction);
+        Vector3 small = new Box(Vector3.Zero, new Vector3(1f, 0.5f, 0.25f) * scale, rotation).GetSupportPoint(direction);
+
+        // Was off by about 3e-8 absolute on .NET 10, which is 3% of a box of size 1e-6.
+        Assert.True((small / scale - unit).Length() < 1e-5f, $"{small / scale} vs {unit}");
+    }
+
+    [Theory]
     [InlineData(1e20f)]  // the squared length overflows float
     [InlineData(1e-20f)] // the squared length underflows float
     public void Should_NormalizeOrientation_When_QuaternionLengthIsExtreme(float scale)

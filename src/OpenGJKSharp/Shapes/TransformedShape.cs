@@ -88,15 +88,15 @@ public sealed class TransformedShape : ISupportMappable
     public Vector3 GetSupportPoint(Vector3 direction)
     {
         // world support(d) = R * localSupport(R^-1 * d) + t
-        Vector3 localDirection = Vector3.Transform(direction, _inverseRotation);
+        Vector3 localDirection = ShapeArgument.Rotate(direction, _inverseRotation);
         Vector3 localSupport = Shape.GetSupportPoint(localDirection);
 
-        return Vector3.Transform(localSupport, Rotation) + Translation;
+        return ShapeArgument.Rotate(localSupport, Rotation) + Translation;
     }
 
     /// <inheritdoc />
     public Vector3 GetCenter()
     {
-        return Vector3.Transform(Shape.GetCenter(), Rotation) + Translation;
+        return ShapeArgument.Rotate(Shape.GetCenter(), Rotation) + Translation;
     }
 }

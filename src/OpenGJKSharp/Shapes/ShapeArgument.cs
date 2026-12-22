@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace OpenGJKSharp.Shapes;
 
@@ -48,6 +49,24 @@ internal static class ShapeArgument
         double x = rotation.X, y = rotation.Y, z = rotation.Z, w = rotation.W;
         double length = Math.Sqrt(x * x + y * y + z * z + w * w);
         return new Quaternion((float)(x / length), (float)(y / length), (float)(z / length), (float)(w / length));
+    }
+
+    // Vector3.Transform(Vector3, Quaternion) has an absolute rounding error of about 1e-8 on
+    // recent .NET runtimes, whatever the vector's length: a vector of length 1e-5 comes out
+    // 0.3% off and one of length 1e-12 as zero. Search directions get that short near contact,
+    // and so do the points of small shapes. This form keeps the error relative.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 Rotate(Vector3 value, Quaternion rotation)
+    {
+        float x2 = rotation.X + rotation.X, y2 = rotation.Y + rotation.Y, z2 = rotation.Z + rotation.Z;
+        float wx2 = rotation.W * x2, wy2 = rotation.W * y2, wz2 = rotation.W * z2;
+        float xx2 = rotation.X * x2, xy2 = rotation.X * y2, xz2 = rotation.X * z2;
+        float yy2 = rotation.Y * y2, yz2 = rotation.Y * z2, zz2 = rotation.Z * z2;
+
+        return new Vector3(
+            value.X * (1 - yy2 - zz2) + value.Y * (xy2 - wz2) + value.Z * (xz2 + wy2),
+            value.X * (xy2 + wz2) + value.Y * (1 - xx2 - zz2) + value.Z * (yz2 - wx2),
+            value.X * (xz2 - wy2) + value.Y * (yz2 + wx2) + value.Z * (1 - xx2 - yy2));
     }
 
     public static void EnsurePositiveFinite(float value, string paramName, string description)

@@ -56,13 +56,13 @@ public sealed class Box : ISupportMappable
     public Vector3 GetSupportPoint(Vector3 direction)
     {
         // Rotate the direction into local space, pick the corner per axis, rotate back.
-        Vector3 localDirection = Vector3.Transform(direction, Quaternion.Conjugate(Orientation));
+        Vector3 localDirection = ShapeArgument.Rotate(direction, Quaternion.Conjugate(Orientation));
         var localSupport = new Vector3(
             localDirection.X >= 0 ? HalfExtents.X : -HalfExtents.X,
             localDirection.Y >= 0 ? HalfExtents.Y : -HalfExtents.Y,
             localDirection.Z >= 0 ? HalfExtents.Z : -HalfExtents.Z);
 
-        return Center + Vector3.Transform(localSupport, Orientation);
+        return Center + ShapeArgument.Rotate(localSupport, Orientation);
     }
 
     /// <inheritdoc />

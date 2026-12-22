@@ -23,7 +23,6 @@ that were wrong before.
   1e-6, and a few pairs of ordinary size (3 of 2000 unit capsule pairs; 32 of 2000 unit sphere
   pairs placed 1e3 from the origin). Queries now behave the same when a scene is scaled down:
   spheres and capsules down to about 1e-8, double-precision coordinates down to about 1e-9.
-  Rotated boxes are reliable down to about 1e-5, where float rotation error takes over.
 - EPA no longer overestimates the penetration depth of nearly touching curved pairs. The
   closest-point step dropped simplex vertices that EPA needed, so EPA could start with the
   origin outside its polytope and report a depth far above the overlap (0.14 for a sphere and a
@@ -32,6 +31,15 @@ that were wrong before.
 - `ComputeMinimumDistance` no longer returns NaN for flat pairs (`Vector2[]`, coplanar
   `Vector3[]` or coordinates) at coordinates of about 1e2 and up. About 1 in 1000 such pairs
   hit a zero-area triangle; `HasCollision` then answered false and `TryGetPenetration` true.
+  Some non-flat pairs at 1e3 and up that returned NaN are finite now as well.
+- A rotated `Box` and a `TransformedShape` return accurate support points for short directions
+  and small shapes on .NET Core. They rotated with `Vector3.Transform(Vector3, Quaternion)`,
+  which on recent runtimes (seen on .NET 10 and 11) has an absolute error of about 1e-8 whatever
+  the vector's length: a direction of length 1e-12, as GJK uses near contact, selected the wrong
+  box vertex or gave NaN through a `TransformedShape`, and a box of size 1e-5 was 0.3% off.
+  Queries and casts on rotated shapes change by float rounding at ordinary sizes and become
+  correct at sizes of 1e-2 and below (distance error of a sphere against a rotated box at
+  1e-2 to 1e-6: 0.17 of the size before, 2e-5 now). .NET Framework results are unchanged.
 - `TryGetPenetration` and `ComputeCollisionInformation` report the depth of bodies larger than
   1e10 instead of 0 with a zero normal.
 - `HasCollision` throws `ArgumentOutOfRangeException` for a NaN `precision` instead of always

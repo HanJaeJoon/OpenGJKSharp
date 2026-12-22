@@ -1721,13 +1721,37 @@ public static partial class OpenGjk
             // The witness routines drop vertices whose barycentric weight rounds to zero, and on a
             // sliver simplex those can be the ones enclosing the origin. EPA starts from this
             // simplex and needs the origin inside, so the vertices are put back afterwards.
+            // Only a triangle or tetrahedron can lose vertices, and the vertex count tells when
+            // it did; Array.Copy on these small 2D arrays cost about 25 ns per query.
             int nVrtx = s.NVrtx;
-            Array.Copy(s.Vrtx, scratch.SavedVrtx, s.Vrtx.Length);
-            Array.Copy(s.VrtxIdx, scratch.SavedVrtxIdx, s.VrtxIdx.Length);
+            double[,] vrtx = s.Vrtx, savedVrtx = scratch.SavedVrtx;
+            int[,] vrtxIdx = s.VrtxIdx, savedVrtxIdx = scratch.SavedVrtxIdx;
+            if (nVrtx >= 3)
+            {
+                for (int i = 0; i < nVrtx; i++)
+                {
+                    savedVrtx[i, 0] = vrtx[i, 0];
+                    savedVrtx[i, 1] = vrtx[i, 1];
+                    savedVrtx[i, 2] = vrtx[i, 2];
+                    savedVrtxIdx[i, 0] = vrtxIdx[i, 0];
+                    savedVrtxIdx[i, 1] = vrtxIdx[i, 1];
+                }
+            }
+
             ComputeWitnesses(bd1, bd2, s);
-            s.NVrtx = nVrtx;
-            Array.Copy(scratch.SavedVrtx, s.Vrtx, s.Vrtx.Length);
-            Array.Copy(scratch.SavedVrtxIdx, s.VrtxIdx, s.VrtxIdx.Length);
+
+            if (s.NVrtx != nVrtx)
+            {
+                s.NVrtx = nVrtx;
+                for (int i = 0; i < nVrtx; i++)
+                {
+                    vrtx[i, 0] = savedVrtx[i, 0];
+                    vrtx[i, 1] = savedVrtx[i, 1];
+                    vrtx[i, 2] = savedVrtx[i, 2];
+                    vrtxIdx[i, 0] = savedVrtxIdx[i, 0];
+                    vrtxIdx[i, 1] = savedVrtxIdx[i, 1];
+                }
+            }
         }
 
         // Overlapping bodies leave the search direction at the origin up to rounding, so the
