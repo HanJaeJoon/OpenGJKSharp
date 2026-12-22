@@ -7,12 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+The public API is now stable: it will not break before 2.0.0. Apart from the removal below it
+is the 0.7.1 API.
+
 ### Removed
 
 - **Breaking:** `OpenGjk.CsFunction` (the legacy openGJK C interface, `[Obsolete]` since 0.3.0).
   Use `ComputeMinimumDistance(ReadOnlySpan<double>, ReadOnlySpan<double>)`, which runs the same
   algorithm in the same double precision but takes consecutive (x, y, z) triples instead of a
   `[3, n]` array. The [migration guide](docs/migration.md#from-07x-to-100) has before/after code.
+
+### Changed
+
+- Documentation only, no behaviour change: the XML comments and the usage guide now state that
+  the default `HasCollision` precision of 1e-6 is an absolute distance (pass `precision: 0` for
+  the same verdict as `TryGetPenetration`), that `ISupportMappable` support points must be
+  finite and deterministic and what `GetCenter` is used for, the depth accuracy of shallow
+  curved overlaps, that `TryCastRay` and `TryCastShape` return normals of opposite sign, and
+  that `ComputeCollisionInformation` returns 0 (possibly negative zero) for bodies that
+  exactly touch.
 
 ### Fixed
 
@@ -296,7 +311,8 @@ Read this section before upgrading from 0.5.0. The
 
 - Initial release: GJK minimum distance and `HasCollision` for convex polyhedra (`Vector3[]`) and flat polygons (`Vector2[]`)
 
-[Unreleased]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.7.1...v1.0.0
 [0.7.1]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/HanJaeJoon/OpenGJKSharp/compare/v0.5.0...v0.6.0
